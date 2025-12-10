@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gary Smith: The Strategic Pivot Infographic</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Marked.js for Markdown Rendering -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <!-- 
+        PALETTE: "Vibrant Fintech"
+        Primary Blue: #3B82F6 (Tailwind blue-500)
+        Primary Emerald: #10B981 (Tailwind emerald-500)
+        Accent Purple: #8B5CF6 (Tailwind violet-500)
+        Background: #F8FAFC (Slate-50)
+        Text: #1E293B (Slate-800)
+    -->
+
+    <style>
+        /* CHART CONTAINER STYLING */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 350px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        /* ANIMATIONS */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.8s ease-out forwards;
+        }
+        
+        /* FLOWCHART STYLES */
+        .connector { position: relative; }
+        .connector::after {
+            content: "▼";
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #94a3b8;
+            font-size: 1.2rem;
+        }
+        @media (min-width: 768px) {
+            .connector::after {
+                content: "▶";
+                top: 50%;
+                right: -25px;
+                bottom: auto;
+                left: auto;
+                transform: translateY(-50%);
+            }
+        }
+        .connector-last::after { content: none; }
+
+        /* GLASSMORPHISM */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* AI CHAT STYLES */
+        .ai-message-user {
+            background-color: #3B82F6;
+            color: white;
+            border-radius: 12px 12px 0 12px;
+            padding: 12px;
+            margin-left: auto;
+            max-width: 80%;
+            margin-bottom: 8px;
+        }
+        .ai-message-bot {
+            background-color: #F1F5F9;
+            color: #1E293B;
+            border-radius: 12px 12px 12px 0;
+            padding: 12px;
+            margin-right: auto;
+            max-width: 80%;
+            margin-bottom: 8px;
+            border: 1px solid #E2E8F0;
+        }
+        .typing-dot {
+            animation: typing 1.4s infinite ease-in-out both;
+        }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        /* MARKDOWN STYLES FOR AI OUTPUT */
+        .markdown-prose ul { list-style-type: disc; margin-left: 1.5rem; margin-bottom: 1rem; }
+        .markdown-prose p { margin-bottom: 0.75rem; }
+        .markdown-prose strong { color: #0F172A; font-weight: 700; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased relative">
+
+    <!-- FLOATING AI BUTTON -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <button onclick="toggleAIModal()" class="group flex items-center justify-center bg-gradient-to-r from-blue-600 to-emerald-500 text-white rounded-full p-4 shadow-2xl hover:scale-110 transition-transform duration-300 border-2 border-white/20">
+            <span class="text-2xl mr-2">✨</span>
+            <span class="font-bold pr-1 hidden group-hover:inline-block transition-all">AI Executive Assistant</span>
+        </button>
+    </div>
+
+    <!-- AI MODAL -->
+    <div id="aiModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-2xl h-[80vh] flex flex-col shadow-2xl overflow-hidden relative">
+            <!-- Header -->
+            <div class="bg-slate-900 text-white p-4 flex justify-between items-center">
+                <div class="flex items-center">
+                    <span class="text-2xl mr-2">✨</span>
+                    <div>
+                        <h3 class="font-bold text-lg">Gary Smith AI</h3>
+                        <p class="text-xs text-slate-400">Powered by Gemini • Strategic Presales Twin</p>
+                    </div>
+                </div>
+                <button onclick="toggleAIModal()" class="text-slate-400 hover:text-white transition-colors text-xl font-bold">&times;</button>
+            </div>
+
+            <!-- Tabs -->
+            <div class="flex border-b border-slate-200">
+                <button onclick="switchTab('fit')" id="tab-fit" class="flex-1 py-3 text-sm font-bold text-blue-600 border-b-2 border-blue-600 bg-blue-50 transition-colors">Job Fit Analyzer ✨</button>
+                <button onclick="switchTab('chat')" id="tab-chat" class="flex-1 py-3 text-sm font-bold text-slate-500 hover:text-emerald-600 transition-colors">Ask Gary ✨</button>
+            </div>
+
+            <!-- Content Area: Job Fit -->
+            <div id="content-fit" class="flex-1 overflow-y-auto p-6 bg-slate-50 flex flex-col">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm mb-4">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-2">Paste a Job Description</label>
+                    <textarea id="jdInput" class="w-full h-32 p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-sm" placeholder="Paste the JD here..."></textarea>
+                </div>
+                <button onclick="analyzeJobFit()" id="analyzeBtn" class="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-md transition-colors flex justify-center items-center">
+                    <span>Analyze Compatibility ✨</span>
+                </button>
+                
+                <!-- Analysis Output -->
+                <div id="fitOutput" class="mt-6 hidden">
+                    <div class="markdown-prose text-sm text-slate-700 bg-white p-5 rounded-xl border border-emerald-100 shadow-sm">
+                        <!-- Content injected here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Area: Chat -->
+            <div id="content-chat" class="flex-1 overflow-y-auto p-6 bg-slate-50 hidden flex flex-col">
+                <div id="chatHistory" class="flex-1 space-y-4 mb-4">
+                    <!-- Intro Message -->
+                    <div class="ai-message-bot">
+                        Hello! I'm Gary's digital twin. Ask me about my <strong>Value Engineering</strong> approach, how I handle <strong>Resource Allocation</strong>, or my experience with <strong>NRR</strong>.
+                    </div>
+                </div>
+                <div class="mt-auto">
+                    <div class="flex gap-2">
+                        <input type="text" id="chatInput" class="flex-1 p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none text-sm" placeholder="Ask a strategic question..." onkeypress="handleChatEnter(event)">
+                        <button onclick="sendChatMessage()" id="sendChatBtn" class="p-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors">
+                            ➤
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="p-2 bg-slate-100 text-center text-[10px] text-slate-400 border-t border-slate-200">
+                AI responses generated by Gemini 2.0 Flash. May contain hallucinations.
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN HERO SECTION -->
+    <header class="bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 text-white pt-16 pb-20 relative overflow-hidden">
+        <div class="absolute top-0 right-0 w-96 h-96 bg-blue-500 rounded-full mix-blend-overlay filter blur-3xl opacity-20"></div>
+        <div class="absolute bottom-0 left-0 w-72 h-72 bg-emerald-500 rounded-full mix-blend-overlay filter blur-3xl opacity-20"></div>
+
+        <div class="container mx-auto px-6 relative z-10 text-center md:text-left">
+            <div class="flex flex-col md:flex-row items-center justify-between">
+                <div class="md:w-2/3 animate-fade-in">
+                    <div class="inline-block px-3 py-1 mb-4 text-xs font-bold tracking-wider text-emerald-300 uppercase bg-emerald-900/40 rounded-full border border-emerald-500/30">
+                        Executive Profile
+                    </div>
+                    <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-4 leading-tight">
+                        Gary Smith
+                    </h1>
+                    <h2 class="text-xl md:text-3xl font-light text-blue-200 mb-6">
+                        Strategic Presales Leader & <span class="text-emerald-400 font-semibold">Value Engineering Director</span>
+                    </h2>
+                    <p class="text-lg text-slate-300 max-w-2xl leading-relaxed">
+                        Operating at the intersection of <strong>Technical Solutioning</strong> and <strong>Financial Strategy</strong>. Transforming Presales from a support function into a strategic revenue engine.
+                    </p>
+                </div>
+                <div class="mt-8 md:mt-0 md:w-1/3 flex justify-center animate-fade-in" style="animation-delay: 0.2s;">
+                    <div class="glass-card p-6 rounded-2xl bg-white/10 border-white/20 text-center transform hover:scale-105 transition-transform duration-300">
+                        <div class="text-4xl mb-2">📈</div>
+                        <div class="text-3xl font-bold text-white">CFO-Ready</div>
+                        <div class="text-sm text-blue-200 font-medium uppercase tracking-wide">Business Cases</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container mx-auto px-4 -mt-10 relative z-20">
+
+        <!-- SECTION 1: THE STRATEGIC PIVOT (CONCEPT) -->
+        <section class="mb-20 animate-fade-in" style="animation-delay: 0.3s;">
+            <div class="bg-white rounded-3xl shadow-xl p-8 md:p-12">
+                <div class="text-center mb-10">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-3">The "Diplomatic Pivot" Model</h3>
+                    <p class="text-slate-500 max-w-3xl mx-auto">
+                        Traditional presales focuses on features. My approach pivots to <strong>Value Engineering</strong>, bridging the gap between technical capabilities and fiscal requirements.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-blue-50 border-l-4 border-blue-500 p-6 rounded-r-lg connector">
+                        <div class="text-3xl mb-3">🛠️</div>
+                        <h4 class="font-bold text-blue-900 text-lg mb-1">Technical Win</h4>
+                        <p class="text-sm text-blue-700">Architecture, Security, Integration.</p>
+                    </div>
+                    <div class="bg-slate-900 border-t-4 border-emerald-500 p-6 rounded-lg shadow-lg transform md:-translate-y-4 connector z-10">
+                        <div class="text-3xl mb-3">🌉</div>
+                        <h4 class="font-bold text-white text-lg mb-1">The Strategic Bridge</h4>
+                        <p class="text-sm text-slate-300">Translating tech into "Fiscal Impact."</p>
+                    </div>
+                    <div class="bg-emerald-50 border-r-4 border-emerald-500 p-6 rounded-l-lg connector-last">
+                        <div class="text-3xl mb-3">🤝</div>
+                        <h4 class="font-bold text-emerald-900 text-lg mb-1">Commercial Win</h4>
+                        <p class="text-sm text-emerald-700">ROI, Executive Buy-in, Deal Closure.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: COMPETENCY RADAR -->
+        <section class="mb-20">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 items-center">
+                <div class="lg:col-span-1">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-4 border-l-4 border-blue-500 pl-4">Competency Evolution</h3>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        My background in <strong>Accounting & Private Capital (Smith Capital)</strong> allows me to layer financial acumen on top of deep technical expertise.
+                    </p>
+                    <div class="space-y-3">
+                        <div class="flex items-center">
+                            <span class="w-3 h-3 rounded-full bg-slate-400 mr-2"></span>
+                            <span class="text-sm text-slate-600">Traditional Presales</span>
+                        </div>
+                        <div class="flex items-center">
+                            <span class="w-3 h-3 rounded-full bg-emerald-500 mr-2"></span>
+                            <span class="text-sm text-slate-800 font-bold">Gary Smith's Profile</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-2 bg-white rounded-2xl shadow-lg p-6">
+                    <div class="chart-container">
+                        <canvas id="competencyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: DEAL VELOCITY (MIXED CHART) -->
+        <section class="mb-20">
+            <div class="bg-slate-900 rounded-3xl p-8 md:p-12 text-white shadow-2xl overflow-hidden relative">
+                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 to-emerald-500"></div>
+                <div class="text-center md:text-left mb-8">
+                    <h3 class="text-2xl font-bold mb-2">Operational Impact: Deal Velocity</h3>
+                    <p class="text-slate-400">
+                        Introducting "Business Value" frameworks led to <strong>Higher Deal Sizes</strong> without extending the sales cycle.
+                    </p>
+                </div>
+                <div class="chart-container">
+                    <canvas id="velocityChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: TALENT OPTIMIZATION (AREA CHART) -->
+        <section class="mb-20">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div class="order-2 lg:order-1 bg-white p-6 rounded-2xl shadow-lg border border-slate-100">
+                    <div class="chart-container">
+                        <canvas id="talentChart"></canvas>
+                    </div>
+                </div>
+                <div class="order-1 lg:order-2 flex flex-col justify-center">
+                    <h3 class="text-2xl font-bold text-slate-800 mb-4 border-l-4 border-emerald-500 pl-4">Talent Optimization</h3>
+                    <p class="text-slate-600 mb-6 leading-relaxed">
+                        Architecting the <strong>"Future Leaders" program</strong> reduced "Time to Productivity" by 20%.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 5: INVESTOR MINDSET (BUBBLE CHART) -->
+        <section class="mb-12">
+            <div class="text-center mb-10">
+                <h3 class="text-2xl font-bold text-slate-800">The Investor Mindset: Capital Allocation</h3>
+                <p class="text-slate-500 max-w-2xl mx-auto">
+                    We treat Presales hours as "Capital" and allocate them based on Unit Economics (LTV vs. CAC).
+                </p>
+            </div>
+            <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-200">
+                <div class="chart-container">
+                    <canvas id="investorChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <footer class="bg-slate-900 text-slate-400 py-12 mt-12 text-center">
+            <div class="container mx-auto">
+                <h2 class="text-2xl font-bold text-white mb-2">Gary Smith</h2>
+                <p class="mb-6">Dublin, Ireland | Strategic Presales Leader</p>
+                <p class="text-xs mt-8 opacity-50">Generated Portfolio Infographic</p>
+            </div>
+        </footer>
+
+    </main>
+
+    <!-- SCRIPTS -->
+    <script>
+        // --- 1. CONFIGURATION ---
+        const apiKey = "AIzaSyBwD7BknnyB4zJH_Xkq8un2SoFHf1OPqJs"; // System will inject key at runtime
+        
+        // System Prompt Context for Gemini
+        const garyContext = `
+        You are the AI Digital Twin of Gary Smith, a Strategic Presales Leader based in Dublin, Ireland.
+        
+        CORE PHILOSOPHY:
+        You bridge the gap between "Technical Solutioning" and "Financial Strategy". You don't just demo features; you build "CFO-ready" business cases.
+        
+        KEY ACHIEVEMENTS:
+        1. "Diplomatic Pivot": Shifted teams from reactive tech support to proactive Value Engineering.
+        2. Deal Velocity: Increased Average Deal Size while keeping Sales Cycle Time flat/down.
+        3. Talent: Created "Future Leaders" program, reducing ramp time by 20%.
+        4. Investor Mindset: You run "Smith Capital" (private investment). You apply this mindset to GTM, treating presales hours as capital to be allocated based on LTV vs Effort.
+        
+        TONE:
+        Professional, strategic, concise, and confident. Use terms like "NRR", "CAC", "LTV", "ROI", "TCO".
+        `;
+
+        // --- 2. AI UI LOGIC ---
+        function toggleAIModal() {
+            const modal = document.getElementById('aiModal');
+            modal.classList.toggle('hidden');
+        }
+
+        function switchTab(tab) {
+            // Hide all
+            document.getElementById('content-fit').classList.add('hidden');
+            document.getElementById('content-chat').classList.add('hidden');
+            document.getElementById('tab-fit').classList.remove('text-blue-600', 'border-b-2', 'border-blue-600', 'bg-blue-50');
+            document.getElementById('tab-chat').classList.remove('text-blue-600', 'border-b-2', 'border-blue-600', 'bg-blue-50');
+            
+            // Show selected
+            document.getElementById(`content-${tab}`).classList.remove('hidden');
+            document.getElementById(`tab-${tab}`).classList.add('text-blue-600', 'border-b-2', 'border-blue-600', 'bg-blue-50');
+        }
+
+        async function callGemini(userPrompt, systemInstruction) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userPrompt }] }],
+                systemInstruction: { parts: [{ text: systemInstruction }] }
+            };
+
+            try {
+                // Exponential backoff logic
+                let delay = 1000;
+                for (let i = 0; i < 3; i++) {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const data = await response.json();
+                        return data.candidates[0].content.parts[0].text;
+                    }
+                    if (response.status === 429) {
+                        await new Promise(r => setTimeout(r, delay));
+                        delay *= 2;
+                        continue;
+                    }
+                    throw new Error(`API Error: ${response.status}`);
+                }
+                throw new Error("Max retries exceeded");
+            } catch (error) {
+                console.error(error);
+                return "I'm experiencing high traffic right now. Please try again in a moment.";
+            }
+        }
+
+        // --- FEATURE 1: JOB FIT ANALYZER ---
+        async function analyzeJobFit() {
+            const jd = document.getElementById('jdInput').value;
+            if (!jd.trim()) return alert("Please paste a Job Description.");
+            
+            const btn = document.getElementById('analyzeBtn');
+            const output = document.getElementById('fitOutput');
+            const content = output.querySelector('.markdown-prose');
+            
+            btn.innerHTML = `<span class="typing-dot">●</span><span class="typing-dot">●</span><span class="typing-dot">●</span> Analyzing...`;
+            btn.disabled = true;
+            output.classList.remove('hidden');
+            content.innerHTML = "Thinking...";
+
+            const prompt = `
+            Analyze this Job Description against Gary Smith's profile.
+            Job Description: ${jd}
+            
+            Output format (Markdown):
+            ## 🎯 Alignment Score: [0-100]%
+            
+            ### ✅ Why Gary Matches
+            * [Point 1 linking JD requirement to Value Engineering/Strategy]
+            * [Point 2 linking to Leadership/Talent]
+            * [Point 3 linking to Financial Acumen]
+            
+            ### ⚠️ Strategic Gap (if any)
+            * [One honest observation]
+            
+            ### 🗣️ Suggested Talking Point
+            * "[One powerful sentence Gary should say in the interview]"
+            `;
+
+            const result = await callGemini(prompt, garyContext);
+            content.innerHTML = marked.parse(result);
+            btn.innerHTML = `<span>Analyze Compatibility ✨</span>`;
+            btn.disabled = false;
+        }
+
+        // --- FEATURE 2: CHAT ---
+        function handleChatEnter(e) {
+            if (e.key === 'Enter') sendChatMessage();
+        }
+
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const history = document.getElementById('chatHistory');
+            
+            // User Message
+            history.innerHTML += `<div class="ai-message-user">${msg}</div>`;
+            input.value = '';
+            history.scrollTop = history.scrollHeight;
+
+            // Bot Placeholder
+            const loadingId = 'loading-' + Date.now();
+            history.innerHTML += `<div id="${loadingId}" class="ai-message-bot flex gap-1"><div class="typing-dot">●</div><div class="typing-dot">●</div><div class="typing-dot">●</div></div>`;
+            history.scrollTop = history.scrollHeight;
+
+            // Call API
+            const response = await callGemini(msg, garyContext);
+            
+            // Replace Placeholder
+            document.getElementById(loadingId).remove();
+            const formattedResponse = marked.parse(response);
+            history.innerHTML += `<div class="ai-message-bot markdown-prose text-sm">${formattedResponse}</div>`;
+            history.scrollTop = history.scrollHeight;
+        }
+
+        // --- 3. CHART VISUALIZATIONS (Standard Config) ---
+        function wrapLabel(str, maxChars) {
+            if (str.length <= maxChars) return str;
+            const words = str.split(' ');
+            const lines = [];
+            let currentLine = words[0];
+            for (let i = 1; i < words.length; i++) {
+                if (currentLine.length + 1 + words[i].length <= maxChars) {
+                    currentLine += ' ' + words[i];
+                } else {
+                    lines.push(currentLine);
+                    currentLine = words[i];
+                }
+            }
+            lines.push(currentLine);
+            return lines;
+        }
+
+        const commonTooltipConfig = {
+            callbacks: {
+                title: function(tooltipItems) {
+                    const item = tooltipItems[0];
+                    let label = item.chart.data.labels[item.dataIndex];
+                    return Array.isArray(label) ? label.join(' ') : label;
+                }
+            },
+            padding: 12,
+            backgroundColor: 'rgba(15, 23, 42, 0.9)',
+            titleFont: { size: 13, weight: 'bold' },
+            bodyFont: { size: 12 }
+        };
+
+        // Initialize Charts
+        window.addEventListener('load', () => {
+            // Competency Radar
+            new Chart(document.getElementById('competencyChart'), {
+                type: 'radar',
+                data: {
+                    labels: [
+                        wrapLabel('Technical Architecture', 16),
+                        wrapLabel('Financial Modeling (ROI)', 16),
+                        wrapLabel('Executive Stakeholder Mgmt', 16),
+                        wrapLabel('GTM Strategy', 16),
+                        wrapLabel('Team Development', 16),
+                        wrapLabel('Solution Design', 16)
+                    ],
+                    datasets: [{
+                        label: 'Gary Smith Strategy',
+                        data: [80, 100, 98, 95, 95, 85],
+                        fill: true,
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        borderColor: '#10B981',
+                        pointBackgroundColor: '#10B981'
+                    }, {
+                        label: 'Traditional Presales',
+                        data: [98, 15, 30, 20, 45, 95],
+                        fill: true,
+                        backgroundColor: 'rgba(148, 163, 184, 0.2)',
+                        borderColor: '#94a3b8',
+                        pointBackgroundColor: '#94a3b8'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: { r: { ticks: { display: false }, pointLabels: { font: { size: 11, weight: '600' } } } },
+                    plugins: { tooltip: commonTooltipConfig }
+                }
+            });
+
+            // Velocity Chart
+            new Chart(document.getElementById('velocityChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Q1', 'Q2', 'Q3', 'Q4'],
+                    datasets: [{
+                        label: 'Avg Deal Size ($k)',
+                        data: [42, 45, 55, 78],
+                        backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                        yAxisID: 'y',
+                        order: 2
+                    }, {
+                        label: 'Sales Cycle (Days)',
+                        data: [110, 108, 105, 95],
+                        type: 'line',
+                        borderColor: '#10B981',
+                        backgroundColor: '#10B981',
+                        yAxisID: 'y1',
+                        order: 1
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { type: 'linear', position: 'left', title: { display: true, text: 'Deal Size ($k)' } },
+                        y1: { type: 'linear', position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Days' } }
+                    },
+                    plugins: { tooltip: commonTooltipConfig }
+                }
+            });
+
+            // Talent Chart
+            new Chart(document.getElementById('talentChart'), {
+                type: 'line',
+                data: {
+                    labels: ['M1', 'M2', 'M3', 'M4', 'M5', 'M6'],
+                    datasets: [{
+                        label: 'Future Leaders Program',
+                        data: [15, 40, 70, 95, 100, 100],
+                        borderColor: '#8B5CF6',
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        fill: true
+                    }, {
+                        label: 'Standard',
+                        data: [10, 20, 35, 50, 75, 90],
+                        borderColor: '#cbd5e1',
+                        borderDash: [5, 5]
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: { y: { max: 100, title: { display: true, text: '% Quota' } } },
+                    plugins: { tooltip: commonTooltipConfig }
+                }
+            });
+
+            // Investor Chart
+            new Chart(document.getElementById('investorChart'), {
+                type: 'bubble',
+                data: {
+                    datasets: [{
+                        label: 'High Priority',
+                        data: [{ x: 20, y: 90, r: 15 }, { x: 30, y: 85, r: 12 }, { x: 25, y: 95, r: 18 }],
+                        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        borderColor: '#10B981'
+                    }, {
+                        label: 'Standard',
+                        data: [{ x: 40, y: 60, r: 8 }, { x: 50, y: 50, r: 10 }],
+                        backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                        borderColor: '#3B82F6'
+                    }, {
+                        label: 'Drain',
+                        data: [{ x: 80, y: 30, r: 6 }, { x: 90, y: 20, r: 5 }],
+                        backgroundColor: 'rgba(203, 213, 225, 0.6)',
+                        borderColor: '#94a3b8'
+                    }]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { title: { display: true, text: 'Effort (CAC Risk)' }, min: 0, max: 100 },
+                        y: { title: { display: true, text: 'Value (LTV)' }, min: 0, max: 100 }
+                    },
+                    plugins: { tooltip: commonTooltipConfig }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
